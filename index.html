@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL MIRROR - Cognitive Simulation Engine 2045</title>
+    
+    <!-- Futuristic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js for 3D Core -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- HUD Overlay Elements -->
+    <div class="scan-line"></div>
+    <div class="grid-overlay"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Header with System Status -->
+        <div class="header">
+            <div class="system-title">
+                <span class="glitch" data-text="NEURAL MIRROR">NEURAL MIRROR</span>
+                <span class="version">v1.0.0-alpha</span>
+            </div>
+            <div class="system-status">
+                <span class="status-indicator online"></span>
+                <span class="status-text">COGNITIVE INTERFACE: ACTIVE</span>
+                <span class="timestamp" id="timestamp">2045.02.11 04:42:17</span>
+            </div>
+        </div>
+        
+        <!-- Phase Indicator -->
+        <div class="phase-indicator">
+            <div class="phase-item active" id="phase1">
+                <span class="phase-number">01</span>
+                <span class="phase-name">IDENTITY CALIBRATION</span>
+                <span class="phase-status">READY</span>
+            </div>
+            <div class="phase-connector"></div>
+            <div class="phase-item" id="phase2">
+                <span class="phase-number">02</span>
+                <span class="phase-name">COGNITIVE STRESS TEST</span>
+                <span class="phase-status">STANDBY</span>
+            </div>
+            <div class="phase-connector"></div>
+            <div class="phase-item" id="phase3">
+                <span class="phase-number">03</span>
+                <span class="phase-name">NEURAL ANALYSIS</span>
+                <span class="phase-status">STANDBY</span>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="main-content">
+            
+            <!-- Left Panel - Metrics -->
+            <div class="metrics-panel glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title">COGNITIVE METRICS</span>
+                    <span class="panel-subtitle">REAL-TIME ANALYSIS</span>
+                </div>
+                
+                <div class="metric-container">
+                    <div class="metric-item">
+                        <div class="metric-header">
+                            <span class="metric-name">Analytical Dominance</span>
+                            <span class="metric-value" id="analytical-value">84.2</span>
+                        </div>
+                        <div class="metric-waveform" id="analytical-wave"></div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="analytical-fill" style="width: 84.2%"></div>
+                        </div>
+                        <span class="metric-unit">Logic Quotient</span>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-header">
+                            <span class="metric-name">Emotional Variance</span>
+                            <span class="metric-value" id="emotional-value">67.5</span>
+                        </div>
+                        <div class="metric-waveform" id="emotional-wave"></div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="emotional-fill" style="width: 67.5%"></div>
+                        </div>
+                        <span class="metric-unit">Empathic Resonance</span>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-header">
+                            <span class="metric-name">Innovation Flux</span>
+                            <span class="metric-value" id="innovation-value">91.3</span>
+                        </div>
+                        <div class="metric-waveform" id="innovation-wave"></div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="innovation-fill" style="width: 91.3%"></div>
+                        </div>
+                        <span class="metric-unit">Novelty Index</span>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-header">
+                            <span class="metric-name">Disruption Index</span>
+                            <span class="metric-value" id="disruption-value">52.8</span>
+                        </div>
+                        <div class="metric-waveform" id="disruption-wave"></div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="disruption-fill" style="width: 52.8%"></div>
+                        </div>
+                        <span class="metric-unit">Paradigm Shift Coefficient</span>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-header">
+                            <span class="metric-name">Execution Velocity</span>
+                            <span class="metric-value" id="velocity-value">78.6</span>
+                        </div>
+                        <div class="metric-waveform" id="velocity-wave"></div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="velocity-fill" style="width: 78.6%"></div>
+                        </div>
+                        <span class="metric-unit">Millisecond Advantage</span>
+                    </div>
+                </div>
+                
+                <div class="cognitive-dna">
+                    <span class="dna-label">COGNITIVE DNA FINGERPRINT</span>
+                    <div class="dna-strand" id="dna-strand">
+                        <span class="nucleotide a">A</span>
+                        <span class="nucleotide e">E</span>
+                        <span class="nucleotide i">I</span>
+                        <span class="nucleotide l">L</span>
+                        <span class="nucleotide a">A</span>
+                        <span class="nucleotide e">E</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Center - 3D Core -->
+            <div class="core-panel">
+                <div id="three-core" class="three-container"></div>
+                
+                <!-- Pressure Timer -->
+                <div class="pressure-timer" id="pressure-timer">
+                    <div class="timer-ring">
+                        <svg width="120" height="120">
+                            <circle class="timer-bg" cx="60" cy="60" r="54" stroke="#0A2472" stroke-width="4" fill="none"/>
+                            <circle class="timer-progress" id="timer-progress" cx="60" cy="60" r="54" stroke="#00F0FF" stroke-width="4" fill="none" 
+                                    stroke-dasharray="339.292" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                        </svg>
+                        <span class="timer-text" id="timer-text">--</span>
+                    </div>
+                    <span class="timer-label">PRESSURE PHASE</span>
+                </div>
+                
+                <!-- AI Voice Feedback -->
+                <div class="voice-feedback" id="voice-feedback">
+                    <div class="voice-ring" id="voice-ring"></div>
+                    <span class="voice-text" id="voice-text">ECHO: System initialized. Awaiting cognitive input.</span>
+                </div>
+                
+                <!-- Quantum Uncertainty -->
+                <div class="quantum-state" id="quantum-state">
+                    <span class="quantum-label">QUANTUM UNCERTAINTY</span>
+                    <div class="quantum-values" id="quantum-values"></div>
+                </div>
+            </div>
+            
+            <!-- Right Panel - Questions / Archetype -->
+            <div class="interaction-panel glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title">COGNITIVE STRESS TEST</span>
+                    <span class="panel-subtitle">PHASE 2</span>
+                </div>
+                
+                <div class="question-container" id="question-container">
+                    <div class="question-text" id="question-text">
+                        Prepare for identity calibration. Initializing cognitive DNA sequencing...
+                    </div>
+                    
+                    <div class="options-container" id="options-container">
+                        <button class="option-btn" data-index="0">Initialize Phase 1</button>
+                        <button class="option-btn" data-index="1">Initialize Phase 2</button>
+                        <button class="option-btn" data-index="2">Initialize Phase 3</button>
+                        <button class="option-btn" data-index="3">Run Full Diagnostic</button>
+                    </div>
+                </div>
+                
+                <div class="archetype-container" id="archetype-container" style="display: none;">
+                    <span class="archetype-label">COGNITIVE ARCHETYPE DETECTED</span>
+                    <div class="archetype-name" id="archetype-name">The Architect</div>
+                    <div class="archetype-desc" id="archetype-desc">Systematic thinker. Builds mental models before acting.</div>
+                    <div class="archetype-mantra" id="archetype-mantra">"I don't guess. I construct."</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn primary" id="start-calibration">START CALIBRATION</button>
+                    <button class="action-btn secondary" id="export-data">EXPORT COGNITIVE DNA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="script.js"></script>
+</body>
+</html>
