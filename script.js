@@ -250,4 +250,174 @@ function startTimer(seconds) {
         progress.style.strokeDashoffset = offset;
         
         if (timeLeft <= 5) {
-            progress
+            progress.style.stroke = '#FF2A6D';
+        }
+        
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timer.style.display = 'none';
+            progress.style.stroke = '#00F0FF';
+            handleTimeout();
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    document.getElementById('pressure-timer').style.display = 'none';
+    if (timerInterval) clearInterval(timerInterval);
+}
+
+function handleTimeout() {
+    speak('Time expired. Moving to next question.');
+    nextQuestion();
+}
+
+function updatePhase(phase) {
+    currentPhase = phase;
+    
+    for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById(`phase${i}`);
+        const status = document.getElementById(`phase${i}-status`);
+        
+        if (i === phase) {
+            el.classList.add('active');
+            status.textContent = 'ACTIVE';
+        } else if (i < phase) {
+            el.classList.remove('active');
+            status.textContent = 'COMPLETE';
+        } else {
+            el.classList.remove('active');
+            status.textContent = 'STANDBY';
+        }
+    }
+}
+
+// =============================================
+// QUESTION FLOW
+// =============================================
+
+function startCalibration() {
+    updatePhase(1);
+    speak('Initializing identity calibration. Please answer the following questions.');
+    
+    currentQuestion = 0;
+    responses = [];
+    
+    document.getElementById('archetype-container').style.display = 'none';
+    document.getElementById('question-container').style.display = 'block';
+    document.getElementById('options-container').style.display = 'flex';
+    
+    showQuestion();
+}
+
+function showQuestion() {
+    if (currentQuestion >= questions.length) {
+        completeCalibration();
+        return;
+    }
+    
+    const q = questions[currentQuestion];
+    document.getElementById('question-text').textContent = q.text;
+    
+    const options = document.querySelectorAll('.option-btn');
+    q.options.forEach((opt, i) => {
+        if (options[i]) {
+            options[i].textContent = opt;
+            options[i].onclick = () => handleAnswer(i, q.correct);
+        }
+    });
+    
+    startTimer(30);
+}
+
+function handleAnswer(selected, correct) {
+    stopTimer();
+    
+    const response = {
+        question_id: questions[currentQuestion].id,
+        response_time_ms: 3000,
+        answer_selected: selected,
+        answer_correct: selected === correct,
+        confidence_level: Math.random() * 30 + 70,
+        hesitation_count: Math.floor(Math.random() * 3),
+        changed_answer: false,
+        timestamp: new Date().toISOString()
+    };
+    
+    responses.push(response);
+    
+    if (selected === correct) {
+        speak('Correct.');
+    } else {
+        speak('Noted.');
+    }
+    
+    currentQuestion++;
+    showQuestion();
+}
+
+async function completeCalibration() {
+    stopTimer();
+    speak('Calibration complete. Calculating cognitive fingerprint.');
+    
+    const result = await calibrateIdentity(responses);
+    
+    if (result) {
+        sessionId = result.session_id;
+        updateMetrics(result.metrics);
+        updateDNA(result.cognitive_dna);
+        showArchetype(result.archetype);
+        updatePhase(2);
+        
+        speak(`Archetype detected: ${result.archetype.name}. Ready for cognitive stress test.`);
+    }
+}
+
+function resetSystem() {
+    stopTimer();
+    currentPhase = 1;
+    sessionId = null;
+    responses = [];
+    currentQuestion = 0;
+    
+    document.getElementById('question-container').style.display = 'block';
+    document.getElementById('archetype-container').style.display = 'none';
+    document.getElementById('options-container').style.display = 'none';
+    document.getElementById('question-text').textContent = 'Click START CALIBRATION to begin cognitive sequencing...';
+    
+    const metrics = ['analytical', 'emotional', 'innovation', 'disruption', 'velocity'];
+    metrics.forEach(m => {
+        document.getElementById(`${m}-value`).textContent = '--';
+        document.getElementById(`${m}-fill`).style.width = '0%';
+    });
+    
+    updatePhase(1);
+    speak('System reset. Ready for new session.');
+}
+
+// =============================================
+// INITIALIZATION
+// =============================================
+
+document.addEventListener('DOMContentLoaded', async () => {
+    // Initialize timestamp
+    const now = new Date();
+    document.getElementById('timestamp').textContent = 
+        `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    
+    // Initialize 3D
+    init3DCore();
+    
+    // Load archetypes
+    await loadArchetypes();
+    
+    // Hide options initially
+    document.getElementById('options-container').style.display = 'none';
+    
+    // Event listeners
+    document.getElementById('start-calibration').addEventListener('click', startCalibration);
+    document.getElementById('reset-system').addEventListener('click', resetSystem);
+    
+    // Welcome message
+    speak('NEURAL MIRROR activated. Cognitive interface online.');
+});
